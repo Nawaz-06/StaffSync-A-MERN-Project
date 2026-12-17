@@ -1,0 +1,8 @@
+node_modules/
+**/node_modules/
+.env
+**/.env
+client-frontend/dist/
+client-frontend/.vercel/
+server-backend/uploads/*
+!server-backend/uploads/.gitkeep
