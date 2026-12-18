@@ -71,10 +71,21 @@ export const updateUser = async (req, res, next) => {
     }
     if (Object.prototype.hasOwnProperty.call(req.body, 'name')) user.name = req.body.name;
     if (Object.prototype.hasOwnProperty.call(req.body, 'email')) user.email = req.body.email;
+    if (Object.prototype.hasOwnProperty.call(req.body, 'password')) {
+      if (typeof req.body.password !== 'string' || req.body.password.length < 6) {
+        res.status(400);
+        throw new Error('Password must be at least 6 characters');
+      }
+      user.password = req.body.password;
+    }
     if (Object.prototype.hasOwnProperty.call(req.body, 'role')) {
       if (!['User', 'HR', 'Manager', 'Employee'].includes(req.body.role)) {
         res.status(400);
         throw new Error('Invalid role');
+      }
+      if (req.body.role === 'HR' && user.role !== 'Employee' && user.role !== 'HR') {
+        res.status(400);
+        throw new Error('Only employee accounts can be promoted to HR');
       }
       if (req.body.role === 'Employee' && !(await Employee.exists({ user: user._id }))) {
         res.status(400);

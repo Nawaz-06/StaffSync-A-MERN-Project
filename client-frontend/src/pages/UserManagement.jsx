@@ -59,7 +59,8 @@ const UserManagement = () => {
     setError('');
     try {
       if (editing) {
-        const { password, ...data } = form;
+        const data = { name: form.name, email: form.email, role: form.role };
+        if (form.password) data.password = form.password;
         await usersApi.update(editing, data);
       } else {
         await usersApi.create(form);
@@ -120,7 +121,14 @@ const UserManagement = () => {
           <form onSubmit={submit} className="space-y-4">
             <Input label="Name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required />
             <Input label="Email" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
-            {!editing && <Input label="Temporary password" type="password" minLength="6" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />}
+            <Input
+              label={editing ? 'New password (leave blank to keep current)' : 'Temporary password'}
+              type="password"
+              minLength="6"
+              value={form.password}
+              onChange={(event) => setForm({ ...form, password: event.target.value })}
+              required={!editing}
+            />
             <Select
               label="Role"
               value={form.role}

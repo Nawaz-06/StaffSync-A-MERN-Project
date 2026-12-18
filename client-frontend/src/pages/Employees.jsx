@@ -14,6 +14,7 @@ import EmptyState from '../components/EmptyState';
 import { useAuth } from '../context/AuthContext';
 import employeesApi from '../services/employeeService';
 import departmentsApi from '../services/departmentService';
+import usersApi from '../services/userService';
 
 const emptyForm = {
   employeeId: '', name: '', email: '', password: '', department: '',
@@ -36,9 +37,12 @@ const Employees = () => {
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(null);
+  const [promoting, setPromoting] = useState(null);
+  const [promotingInProgress, setPromotingInProgress] = useState(false);
 
   const canManage = ['Admin', 'HR'].includes(user?.role);
   const canDelete = user?.role === 'Admin';
+  const canPromote = user?.role === 'Admin';
 
   const loadEmployees = useCallback(async () => {
     setLoading(true);
@@ -127,6 +131,22 @@ const Employees = () => {
     }
   };
 
+  const promoteToHR = async () => {
+    if (!promoting?.user?._id) return;
+    setPromotingInProgress(true);
+    setError('');
+    try {
+      await usersApi.update(promoting.user._id, { role: 'HR' });
+      setPromoting(null);
+      await loadEmployees();
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Could not promote employee to HR.');
+      setPromoting(null);
+    } finally {
+      setPromotingInProgress(false);
+    }
+  };
+
   const headers = ['Employee ID', 'Name', 'Department', 'Position', 'Status'];
   if (canManage) headers.push('Salary');
   if (canManage) headers.push('Actions');
@@ -179,6 +199,9 @@ const Employees = () => {
                     <td className="px-6 py-4">
                       <div className="flex gap-2">
                         <Button size="sm" variant="outline" onClick={() => openEdit(employee)}>Edit</Button>
+                        {canPromote && employee.user?.role === 'Employee' && (
+                          <Button size="sm" variant="outline" onClick={() => setPromoting(employee)}>Promote to HR</Button>
+                        )}
                         {canDelete && <Button size="sm" variant="danger" onClick={() => setDeleting(employee)}>Deactivate</Button>}
                       </div>
                     </td>
@@ -218,6 +241,14 @@ const Employees = () => {
           confirmText="Deactivate"
           onConfirm={handleDelete}
           onCancel={() => setDeleting(null)}
+        />
+        <ConfirmDialog
+          isOpen={Boolean(promoting)}
+          title="Promote employee to HR?"
+          message={`${promoting?.name} will receive HR access while remaining below Admin-level access.`}
+          confirmText={promotingInProgress ? 'Promoting…' : 'Promote to HR'}
+          onConfirm={promoteToHR}
+          onCancel={() => setPromoting(null)}
         />
       </div>
     </DashboardLayout>
