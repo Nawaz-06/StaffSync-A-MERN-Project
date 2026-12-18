@@ -1,8 +1,16 @@
+#dependencies
 node_modules/
 **/node_modules/
+#environment Variables
 .env
 **/.env
+.env.*
+!.env.example
+!**/.env.example
+#frontend Build FIles
 client-frontend/dist/
 client-frontend/.vercel/
+.vercel/
+#backend uploads
 server-backend/uploads/*
 !server-backend/uploads/.gitkeep
